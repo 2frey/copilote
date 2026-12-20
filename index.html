@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Copilote</title>
-<!-- Copilote (ex-Mon QG), hub d’outils adultes de Fred — version 1.4 — 20/12/2026 (configuration Firebase hub-gestion, lien budget v1.4) -->
-<meta name="hub-version" content="1.4">
+<!-- Copilote (ex-Mon QG), hub d’outils adultes de Fred — version 1.5 — 20/12/2026 (Copilote commun aux deux comptes, lien budget v1.5) -->
+<meta name="hub-version" content="1.5">
 <style>
 :root{--bg:#EAE1CF;--ink:#14120F;--mute:#4F4738;--line:#CDBFA3;--card:#FFFDF8;--or:#7D5E26;--or2:#A67C2E;--ibg:#F1E7D2;--rouge:#9B2C1F;
 --titre:"Didot","Bodoni MT","Palatino Linotype",Palatino,Georgia,serif;--corps:"Segoe UI",system-ui,-apple-system,sans-serif;
@@ -109,7 +109,7 @@ body.verrou .cnx{display:grid}
 <body>
 <div class="cnx" id="cnx">
   <div class="carte">
-    <h1><em>Copilote</em><span class="ver">v1.4</span></h1>
+    <h1><em>Copilote</em><span class="ver">v1.5</span></h1>
     <div class="sous">Espace privé : connecte-toi pour continuer</div>
     <form id="pConnexion" novalidate>
       <label for="cMail">Adresse e-mail</label><input id="cMail" type="email" autocomplete="username" inputmode="email" required>
@@ -139,7 +139,7 @@ body.verrou .cnx{display:grid}
   <div class="haut">
     <div>
       <div class="date" id="date"></div>
-      <h1><em>Copilote</em><span class="ver">v1.4</span></h1>
+      <h1><em>Copilote</em><span class="ver">v1.5</span></h1>
       <div class="sous">Ma tour de contrôle du quotidien</div>
     </div>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
@@ -170,12 +170,12 @@ body.verrou .cnx{display:grid}
   <div id="liste"></div>
   <div class="ajout"><button class="btn prim" id="btnCat">＋ Nouvelle catégorie</button><button class="btn" id="btnOutil">＋ Ajouter un outil</button></div>
 </main>
-<footer>Copilote v1.4 — 20/12/2026 · <span id="etat">connexion…</span></footer>
+<footer>Copilote v1.5 — 20/12/2026 · <span id="etat">connexion…</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
-const HUB_VERSION = "1.4";
+const HUB_VERSION = "1.5";
 /* ===== Configuration d’origine (sert aussi pour « Restaurer l’origine ») ===== */
 const ORIGINE = {
   cats: [
@@ -190,7 +190,7 @@ const ORIGINE = {
   ],
   outils: [
     {id:"budget-stmartin", nom:"Budget Saint-Martin", desc:"Reste par jour, euros et dollars, deux comptes",
-     url:"budget-saint-martin-v1.4.html", version:"1.4", ico:"🏝️", cats:["voyages","argent"]}
+     url:"budget-saint-martin-v1.5.html", version:"1.5", ico:"🏝️", cats:["voyages","argent"]}
   ]
 };
 const EMOJIS = ["💶","💳","🏦","📈","✈️","🏝️","🚗","🗺️","🏠","🔧","💡","🌿","👨‍👩‍👧","🎒","🎓","🛒","🍳","🥗","📄","🗂️","📅","🩺","💊","🏃","💼","🖥️","📞","🎁","🎉","⭐","📚","🧰"];
@@ -541,6 +541,9 @@ function charger(premiere){
     const vus = lire("vus", valide(enregistre) ? [] : ids);
     let ajout = false;
     ORIGINE.outils.forEach(o => { if (!vus.includes(o.id) && !outilPar(o.id)) { config.outils.push(copie(o)); ajout = true; } });
+    // Un outil livré dans une version plus récente : on met à jour son lien et sa version
+    const plusRecent = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+    ORIGINE.outils.forEach(o => { const x = outilPar(o.id); if (x && plusRecent(o.version, x.version)) { x.url = o.url; x.version = o.version; ajout = true; } });
     if (ajout || !valide(enregistre) || vus.length !== new Set(vus.concat(ids)).size) {
       distant.vus = Array.from(new Set(vus.concat(ids))); ecrire("config", config);
     }
@@ -646,19 +649,24 @@ document.body.classList.add("verrou");
     }
     $("qui").textContent = "Connecté : " + u.email;
     $("etat").textContent = "synchronisation…";
-    const ref = fs.doc(F, COLLECTION, u.uid);
+    const ref = fs.doc(F, COLLECTION, "partage");   // un seul Copilote, commun aux deux comptes
     let premiere = true;
     pousserDistant = () => {
       fs.setDoc(ref, {...distant, maj: fs.serverTimestamp()}).catch(err => {
         toast(err.code === "permission-denied" ? "Ce compte n’a pas accès à Copilote (règles Firebase)." : "Enregistrement en attente du réseau");
       });
     };
-    stop = fs.onSnapshot(ref, {includeMetadataChanges: true}, snap => {
+    stop = fs.onSnapshot(ref, {includeMetadataChanges: true}, async snap => {
       $("etat").textContent = snap.metadata.hasPendingWrites ? "enregistrement…" : snap.metadata.fromCache ? "hors ligne : synchronisation au retour du réseau" : "synchronisé";
       if (snap.metadata.hasPendingWrites && !premiere) return;           // notre propre écriture : déjà affichée
-      const d = snap.exists() ? snap.data() : {};
+      const estPremiere = premiere; premiere = false;
+      let d = snap.exists() ? snap.data() : {}, migre = false;
+      // Passage v1.4 → v1.5 : si le Copilote commun n’existe pas encore, on reprend celui que ce compte avait organisé seul
+      if (estPremiere && !snap.exists() && !snap.metadata.fromCache) {
+        try { const perso = await fs.getDoc(fs.doc(F, COLLECTION, u.uid)); if (perso.exists()) { d = perso.data(); migre = true; } } catch(e) {}
+      }
       distant = {config: d.config, favoris: d.favoris || [], recents: d.recents || [], vus: d.vus};
-      if (premiere) { premiere = false; document.body.classList.remove("verrou"); charger(true); if (matchMedia("(pointer:fine)").matches) q.focus(); }
+      if (estPremiere) { document.body.classList.remove("verrou"); charger(true); if (migre && pousserDistant) pousserDistant(); if (matchMedia("(pointer:fine)").matches) q.focus(); }
       else if (!modaleOuverte) charger(false);
     }, err => {
       document.body.classList.add("verrou"); panneau("pConnexion");
