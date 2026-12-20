@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Saint-Martin</title>
+<meta name="hub-version" content="1.5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E3E5EA;--ink:#141A26;--mute:#4A5263;--line:#C3C8D2;--line2:#A9B0BE;--card:#FDFDFE;--or:#2F4A7A;--or2:#C0563E;--ibg:#ECEFF4;--rouge:#A3332B;--nuit:#1B2438;--clair:#B9C0D0;--accent:#F0A58F;
+--titre:"Didot","Bodoni MT","Palatino Linotype",Palatino,Georgia,serif;--corps:"Segoe UI",system-ui,-apple-system,sans-serif;
+--ombre:0 1px 0 rgba(255,255,255,.8) inset,0 2px 6px rgba(20,26,38,.08),0 14px 32px rgba(20,26,38,.14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--corps);overflow-x:clip;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+header{padding:30px 0 18px}
+header .wrap{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.surtitre{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+h1{font-family:var(--titre);font-weight:600;font-size:clamp(34px,6vw,50px);line-height:1;margin:0}
+h1 em{color:var(--or2)}
+.ver{font:600 11px var(--corps);letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;border-radius:99px;padding:2px 8px;margin-left:10px;vertical-align:middle;color:var(--mute)}
+.sub{font-style:italic;color:var(--mute);margin-top:8px;font-size:15px}
+#etat{font-style:normal;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+#etat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--or2)}
+.burger{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer;box-shadow:var(--ombre);color:var(--ink)}
+.menu{position:absolute;right:max(20px,calc((100vw - 1100px)/2 + 20px));top:88px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--ombre);z-index:40;min-width:270px;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:11px 16px;font:inherit;min-height:44px;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--ibg)}
+.menu .danger{color:var(--rouge)}
+.lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:12px;box-shadow:var(--ombre);padding:22px}
+.reste{font-family:var(--titre);font-weight:600;font-size:clamp(40px,8vw,64px);line-height:1;margin:10px 0 4px;color:var(--ink)}
+.reste.neg{color:var(--rouge)}
+.jauge{height:10px;border-radius:5px;background:var(--ibg);overflow:hidden;margin:16px 0 10px;box-shadow:inset 0 1px 2px rgba(20,26,38,.15)}
+.jauge i{display:block;height:100%;background:var(--or);border-radius:5px}.jauge i.neg{background:var(--rouge)}
+#bDet,#bJourDet{color:var(--mute);font-size:14px}
+.jour{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.jour b{font-family:var(--titre);font-size:30px;font-weight:600}
+.solde{background:var(--nuit);color:#EEF0F5;border-radius:12px;box-shadow:var(--ombre);padding:22px;display:flex;flex-direction:column;gap:14px}
+.solde .lab{color:var(--accent)}
+.big{font-family:var(--titre);font-size:clamp(22px,2.6vw,28px);line-height:1.15;font-weight:600}
+#phrase2{font-size:13.5px;color:var(--clair)}
+.kfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid rgba(238,240,245,.16)}
+.kf small{display:block;font-size:12px;color:var(--clair)}
+.kf b{font-size:18px;font-weight:600;color:#FFFDF8}
+main{padding:0 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-family:var(--titre);font-style:italic;font-weight:400;font-size:24px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--line2);min-width:30px}
+label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}
+input,select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,.seg div:focus-visible,tr:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff;padding:3px;gap:3px}
+.seg div{flex:1;text-align:center;padding:8px 6px;min-height:38px;cursor:pointer;font-size:15px;user-select:none;display:flex;align-items:center;justify-content:center;border-radius:7px;color:#2f2a22}
+.seg div:hover{background:var(--ibg)}
+.seg div.on{background:var(--or);color:#FFFDF8;font-weight:600;box-shadow:0 1px 3px rgba(20,26,38,.3)}
+.btn{font:inherit;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--or);background:var(--or);color:#FFFDF8;cursor:pointer;font-weight:600;box-shadow:0 2px 6px rgba(20,26,38,.2)}
+.btn:hover{background:#243a62}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none;font-weight:400}
+.btn.dg{background:var(--card);color:var(--rouge);border-color:var(--rouge);box-shadow:none;font-weight:400}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.acts .btn:first-child{flex:1}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+#tauxBox{display:none}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0 14px}
+.tabs .seg{max-width:420px;flex:1 1 260px}
+@media(max-width:600px){.tabs .seg,.tabs select{flex:1 1 100%;max-width:none!important}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--ink);position:sticky;top:0;background:var(--card);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.n b{font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--ibg)}
+tr.sel{background:var(--ibg)}
+.pill{display:inline-block;font-size:11.5px;padding:0 8px;margin-top:3px;border-radius:99px;color:var(--or);border:1px solid var(--line2);white-space:nowrap}
+.mute{color:var(--mute);font-size:13px}
+.tw{max-height:65vh;overflow:auto}
+.bars div.r{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bars .t{height:8px;border-radius:4px;background:var(--ibg);overflow:hidden}.bars .t i{display:block;height:100%;background:var(--or)}
+.bars .t i.neg{background:var(--rouge)}
+.bars b{font-weight:600;text-align:right}
+.vide{border:1px dashed var(--line2);border-radius:10px;padding:26px 14px;text-align:center;color:var(--mute);background:rgba(255,253,248,.45)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--nuit);color:#EEF0F5;padding:10px 18px;border-radius:99px;display:none;gap:14px;align-items:center;z-index:70;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:calc(100% - 32px);font-size:14px}
+#toast button{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;min-height:36px}
+.modal{position:fixed;inset:0;background:rgba(20,26,38,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .card{width:min(480px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.envs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,8em);gap:6px 10px;align-items:center;font-size:14.5px}
+.bandeau{background:var(--ibg);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:none}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+#login .card{width:min(420px,100%);padding:30px 26px}
+#login h1{font-size:40px;margin-bottom:6px}
+.pw{position:relative}.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;cursor:pointer;font-size:17px}
+.lien{background:none;border:0;color:var(--or);font:inherit;font-size:14.5px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0;margin-top:6px}
+#lMsg{color:var(--rouge)}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:0 0 30px}
+@media(max-width:480px){.seg div{font-size:14px;white-space:nowrap}.kf b{font-size:16px}.card{padding:18px}.tete,.corps,.corps.solde{padding-left:14px;padding-right:14px}}
+/* --- v1.5 : téléphone d’abord --- */
+header{position:sticky;top:0;z-index:30;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 0 10px;box-shadow:0 1px 0 var(--line)}
+header .wrap{align-items:center}
+.surtitre{margin-bottom:2px}
+h1{font-size:clamp(24px,6.5vw,50px)}
+.sub{margin-top:4px;font-size:13.5px}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13.5px}
+.mini span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.mini b{font-weight:600}
+.zone{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 0 110px}
+.bloc{background:var(--card);border-radius:12px;box-shadow:var(--ombre);overflow:hidden}
+.bloc.nuit{background:var(--nuit);color:#EEF0F5}
+.tete{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:14px 18px;min-height:54px;cursor:pointer}
+.tete h2{margin:0;flex:none;font-size:21px}.tete h2::after{display:none}
+.tete .res{flex:1;text-align:right;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nuit .tete .res{color:var(--clair)}
+.tete .chev{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);font-size:13px;transition:transform .2s}
+.nuit .tete .chev{border-color:rgba(238,240,245,.3)}
+.bloc.ouvert .tete .chev{transform:rotate(180deg)}
+.bloc.ouvert .tete .res{visibility:hidden}
+.corps{padding:0 18px 18px}
+.bloc:not(.ouvert) .corps{display:none}
+.corps.solde{background:none;box-shadow:none;padding:0 18px 18px;border-radius:0}
+td.nw{white-space:nowrap}
+@media(max-width:899px){.dates{display:none}}
+.reste{margin-top:0}
+.jour{margin-top:14px;padding-top:12px}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:35;border:0;border-radius:99px;background:var(--or2);color:#fff;font:600 16px var(--corps);padding:0 22px;height:56px;box-shadow:0 8px 24px rgba(20,26,38,.35);cursor:pointer}
+.fab:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.pc,.pc-only{display:none}
+.formOuvert .fab{display:none}
+.sansPartage #blocSol,.sansPartage #zonePour,.sansPartage .colPour{display:none!important}
+@media(min-width:900px){.sansPartage .zone{grid-template-areas:"b b b" "f l l"}}
+.lmeta{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.lorig{display:block;font-size:12px;color:var(--mute)}
+.bars div.r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "t t";row-gap:6px}
+.bars div.r>span:first-child{grid-area:n}.bars div.r>.t{grid-area:t}.bars div.r>b{grid-area:v}
+.tw{max-height:none}
+@media(min-width:900px){
+  header{position:static;box-shadow:none;padding:28px 0 8px}
+  .mini{display:none}
+  .zone{grid-template-columns:minmax(0,370px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"b b s" "f l l";align-items:start;gap:18px;padding-bottom:40px}
+  #blocBud{grid-area:b}#blocSol{grid-area:s;align-self:stretch}#blocForm{grid-area:f}#blocListe{grid-area:l}
+  .fab{display:none}
+  .pc{display:table-cell}.pc-only{display:block;width:fit-content;margin-top:4px}.lmeta,.lorig{display:none}
+  .bars div.r{grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;grid-template-areas:"n t v"}
+  .tw{max-height:70vh}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div>
+    <div class="surtitre"><a href="index.html" style="color:inherit;text-decoration:none">← Copilote</a> · Voyages</div>
+    <h1>Budget <em>Saint‑Martin</em><span class="ver">v1.5</span></h1>
+    <div class="sub"><span class="dates">Du 27 décembre au 1<sup>er</sup> janvier, en euros et en dollars · </span><span id="etat">connexion…</span></div>
+    <div class="mini" id="mini"><span>Reste <b id="mReste">—</b></span><span><b id="mJour">—</b> / jour</span></div>
+  </div>
+  <button class="burger" id="burger" aria-label="Menu" aria-haspopup="true">☰</button>
+</div></header>
+<div class="menu" id="menu" hidden>
+  <button data-a="reglages">Réglages (budget, prénoms, taux)</button>
+  <button data-a="csv">Copier toutes les dépenses (CSV)</button>
+  <button data-a="vider" class="danger">Tout vider…</button>
+  <button data-a="deco">Se déconnecter</button>
+</div>
+
+<main><div class="wrap">
+  <div class="bandeau" id="bandeau"></div>
+  <div class="zone">
+
+  <section class="bloc" id="blocBud" data-defaut-tel="1">
+    <button class="tete" type="button" aria-expanded="true"><h2>Budget</h2><span class="res" id="rBud"></span><span class="chev">▾</span></button>
+    <div class="corps">
+      <div class="lab">Reste disponible</div>
+      <div class="reste" id="bReste">Budget non défini</div>
+      <div class="jauge"><i id="bJauge" style="width:0"></i></div>
+      <div id="bDet">Fixez un budget dans le menu ☰ › Réglages.</div>
+      <div class="jour"><span class="lab">Par jour restant</span><b id="bJour">—</b><span id="bJourDet"></span></div>
+    </div>
+  </section>
+
+  <section class="bloc" id="blocForm" data-defaut-tel="0">
+    <button class="tete" type="button" aria-expanded="true"><h2 id="fTitre">Nouvelle dépense</h2><span class="res">Saisir</span><span class="chev">▾</span></button>
+    <div class="corps">
+    <form id="form" autocomplete="off">
+      <label class="l" for="fLib">Libellé</label>
+      <input id="fLib" maxlength="80" placeholder="Ex. : déjeuner à Grand-Case" required enterkeyhint="next">
+      <div class="row2">
+        <div><label class="l" for="fMt">Montant</label><input id="fMt" inputmode="decimal" placeholder="0,00" required enterkeyhint="done"></div>
+        <div><label class="l">Devise</label><div class="seg" id="sDev"><div tabindex="0" data-v="EUR" class="on">€</div><div tabindex="0" data-v="USD">$</div></div></div>
+      </div>
+      <div id="tauxBox"><label class="l" for="fTaux">Taux appliqué : 1 $ = … €</label><input id="fTaux" inputmode="decimal"></div>
+      <div class="row2">
+        <div><label class="l" for="fDate">Date</label><input id="fDate" type="date"></div>
+        <div><label class="l" for="fCat">Catégorie</label><select id="fCat"></select></div>
+      </div>
+      <label class="l">Payé par</label>
+      <div class="seg" id="sPay"><div tabindex="0" data-v="a" class="on">A</div><div tabindex="0" data-v="b">B</div></div>
+      <div id="zonePour"><label class="l">Pour qui</label>
+      <div class="seg" id="sPour"><div tabindex="0" data-v="ab" class="on">Les deux</div><div tabindex="0" data-v="a">A</div><div tabindex="0" data-v="b">B</div></div>
+      <div class="hint">Un remboursement entre vous : catégorie « Remboursement », payé par celui qui rembourse, pour l’autre.</div></div>
+      <div class="acts">
+        <button class="btn" id="bOk" type="submit">Ajouter</button>
+        <button class="btn sec" id="bAnn" type="button" hidden>Annuler</button>
+        <button class="btn dg" id="bSup" type="button" hidden>Supprimer</button>
+      </div>
+    </form>
+    </div>
+  </section>
+
+  <section class="bloc nuit" id="blocSol" data-defaut-tel="1">
+    <button class="tete" type="button" aria-expanded="true"><h2>Entre vous deux</h2><span class="res" id="rSol"></span><span class="chev">▾</span></button>
+    <div class="corps solde">
+      <div><div class="big" id="phrase">Aucune dépense pour l’instant</div><div id="phrase2">Le solde s’affiche ici dès la première dépense.</div></div>
+      <div class="kfs">
+        <div class="kf"><small>Total du séjour</small><b id="kTotal">0,00 €</b></div>
+        <div class="kf"><small id="kAlab">Avancé par A</small><b id="kA">0,00 €</b></div>
+        <div class="kf"><small id="kBlab">Avancé par B</small><b id="kB">0,00 €</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="blocListe" data-defaut-tel="1">
+    <button class="tete" type="button" aria-expanded="true"><h2>Dépenses</h2><span class="res" id="rListe"></span><span class="chev">▾</span></button>
+    <div class="corps">
+      <div class="tabs">
+        <div class="seg" id="sVue"><div tabindex="0" data-v="liste" class="on">Liste</div><div tabindex="0" data-v="cat">Par catégorie</div><div tabindex="0" data-v="jour">Par jour</div></div>
+        <select id="filtre" style="max-width:200px" aria-label="Filtrer par catégorie"></select>
+      </div>
+      <div id="vue"></div>
+    </div>
+  </section>
+
+  </div>
+</div></main>
+<button class="fab" id="fab" type="button">+ Dépense</button>
+
+<div id="login"><form class="card" id="lForm" autocomplete="on">
+  <div class="surtitre">Copilote</div><h1>Budget <em>Saint‑Martin</em></h1><div class="mute" style="margin-bottom:8px">Version 1.5</div>
+  <p class="mute" style="margin:0 0 6px">Accès réservé aux deux comptes autorisés.</p>
+  <label class="l" for="lMail">Adresse e-mail</label><input id="lMail" type="email" autocomplete="username" required>
+  <label class="l" for="lPass">Mot de passe</label><div class="pw"><input id="lPass" type="password" autocomplete="current-password" required><button type="button" id="lOeil" aria-label="Afficher le mot de passe">👁️</button></div>
+  <div class="acts"><button class="btn" id="lOk" type="submit">Se connecter</button></div>
+  <button class="lien" type="button" id="lOubli">Mot de passe oublié ?</button>
+  <div class="hint" id="lMsg" role="status"></div>
+</form></div>
+<div class="modal" id="mReg"><div class="card" role="dialog" aria-labelledby="regT">
+  <h2 id="regT">Réglages</h2>
+  <div class="row2">
+    <div><label class="l" for="rA">Prénom compte A</label><input id="rA" maxlength="20"></div>
+    <div><label class="l" for="rB">Prénom compte B</label><input id="rB" maxlength="20"></div>
+  </div>
+  <label class="l" for="rTaux">Taux par défaut : 1 $ = … €</label><input id="rTaux" inputmode="decimal">
+  <label class="l" for="rBud">Budget total du séjour en €</label><input id="rBud" inputmode="decimal">
+  <label class="l">Calculer qui doit combien à qui</label>
+  <div class="seg" id="sPart"><div tabindex="0" data-v="non" class="on">Non, budget commun</div><div tabindex="0" data-v="oui">Oui</div></div>
+  <div class="hint">Ce réglage est enregistré en ligne : les deux comptes voient la même chose.</div>
+  <div class="row2">
+    <div><label class="l" for="rDeb">Arrivée</label><input id="rDeb" type="date"></div>
+    <div><label class="l" for="rFin">Départ</label><input id="rFin" type="date"></div>
+  </div>
+  <label class="l">Enveloppes par catégorie en € (facultatif)</label>
+  <div class="envs" id="rEnv"></div>
+  <div class="hint">Le taux par défaut s’applique aux nouvelles dépenses en dollars ; celles déjà saisies gardent leur taux.</div>
+  <div class="acts"><button class="btn" id="rOk">Enregistrer</button><button class="btn sec" id="rAnn">Annuler</button></div>
+</div></div>
+
+<div class="modal" id="mVid"><div class="card" role="dialog" aria-labelledby="vidT">
+  <h2 id="vidT">Tout vider ?</h2>
+  <p>Toutes les dépenses seront effacées pour les deux comptes. Tapez <b>VIDER</b> pour confirmer.</p>
+  <input id="vTxt" autocomplete="off">
+  <div class="acts"><button class="btn dg" id="vOk">Tout effacer</button><button class="btn sec" id="vAnn">Annuler</button></div>
+</div></div>
+
+<footer>Budget Saint-Martin · version 1.5 · Copilote</footer>
+<div id="toast"><span id="tMsg"></span><button id="tUndo" hidden>Annuler</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const CATS=['Repas','Courses','Transport','Activités','Hébergement','Plage et loisirs','Souvenirs','Remboursement','Autre'];
+let quitter=null,db=null, deps=[], cfg={partage:false,a:'A',b:'B',taux:0.86,budget:0,deb:'2026-12-27',fin:'2027-01-01',env:{}}, edit=null, vue='liste', undoFn=null, tT=null;
+
+// ---------- utilitaires ----------
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{const v=parseFloat(String(s).replace(/\s|\u00a0/g,'').replace(',','.'));return isFinite(v)?v:NaN};
+const fmt=(v,d='EUR')=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:d}).format(v);
+const pad=n=>String(n).padStart(2,'0');
+const fmtISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseDate=s=>{const [y,m,j]=String(s).split('-').map(Number);return new Date(y,m-1,j)};
+const fmtDate=s=>{if(!s)return '';const d=parseDate(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const jourLong=s=>parseDate(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const eur=d=>d.dev==='USD'?d.mt*d.taux:d.mt;
+const nom=k=>k==='a'?cfg.a:k==='b'?cfg.b:'Les deux';
+function toast(msg,undo){$('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').hidden=!undo;$('toast').style.display='flex';clearTimeout(tT);tT=setTimeout(()=>$('toast').style.display='none',undo?7000:3000)}
+$('tUndo').addEventListener('click',()=>{undoFn&&undoFn();$('toast').style.display='none'});
+
+// ---------- segmentés ----------
+function seg(id,cb){const el=$(id);const pick=d=>{[...el.children].forEach(x=>x.classList.toggle('on',x===d));cb&&cb(d.dataset.v)};
+  el.addEventListener('click',e=>{const d=e.target.closest('[data-v]');d&&pick(d)});
+  el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'&&id==='sVue'){const d=e.target.closest('[data-v]');if(d){e.preventDefault();pick(d)}}});
+  return {get:()=>el.querySelector('.on').dataset.v,set:v=>{const d=el.querySelector(`[data-v="${v}"]`);d&&pick(d)}}}
+const sDev=seg('sDev',v=>{$('tauxBox').style.display=v==='USD'?'block':'none'});
+const sPay=seg('sPay'),sPour=seg('sPour'),sPart=seg('sPart');
+const sVue=seg('sVue',v=>{vue=v;render()});
+
+$('fCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('filtre').innerHTML='<option value="">Toutes catégories</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
+$('filtre').addEventListener('change',render);
+
+// ---------- sections dépliables ----------
+const tel=()=>matchMedia('(max-width:899px)').matches;
+const CLE='budgetSM_plis_'+(tel()?'tel':'pc');
+let plis={};try{plis=JSON.parse(localStorage.getItem(CLE)||'{}')}catch{}
+const estOuvert=id=>$(id).classList.contains('ouvert');
+function plier(id,ouv,garder=true){const b=$(id);b.classList.toggle('ouvert',ouv);if(id==='blocForm')document.body.classList.toggle('formOuvert',ouv);b.querySelector('.tete').setAttribute('aria-expanded',ouv);
+  if(garder){plis[id]=ouv;try{localStorage.setItem(CLE,JSON.stringify(plis))}catch{}}}
+document.querySelectorAll('.bloc').forEach(b=>{const def=tel()?b.dataset.defautTel==='1':true;plier(b.id,b.id in plis?plis[b.id]:def,false);
+  b.querySelector('.tete').addEventListener('click',()=>{plier(b.id,!estOuvert(b.id));if(b.id==='blocForm'&&estOuvert(b.id))$('fLib').focus()})});
+function ouvrirForm(){plier('blocForm',true);$('blocForm').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('fLib').focus({preventScroll:true}),250)}
+$('fab').addEventListener('click',()=>{if(edit)resetForm();ouvrirForm()});
+
+// ---------- formulaire ----------
+function resetForm(){edit=null;$('form').reset();$('fDate').value=fmtISO(new Date());sDev.set('EUR');sPay.set('a');sPour.set('ab');$('fTaux').value=String(cfg.taux).replace('.',',');
+  $('fTitre').textContent='Nouvelle dépense';$('bOk').textContent='Ajouter';$('bAnn').hidden=$('bSup').hidden=true;render();if(estOuvert('blocForm')&&!tel())$('fLib').focus()}
+function loadForm(d){edit=d.id;$('fLib').value=d.lib;$('fMt').value=String(d.mt).replace('.',',');sDev.set(d.dev);$('fTaux').value=String(d.taux||cfg.taux).replace('.',',');
+  $('fDate').value=d.date;$('fCat').value=d.cat;sPay.set(d.pay);sPour.set(d.pour);
+  $('fTitre').textContent='Modifier la dépense';$('bOk').textContent='Enregistrer';$('bAnn').hidden=$('bSup').hidden=false;render();ouvrirForm()}
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(!db){toast('Pas de connexion : rien n’est enregistré.');return}
+  const mt=num($('fMt').value),dev=sDev.get(),taux=dev==='USD'?num($('fTaux').value):1;
+  if(!$('fLib').value.trim()){$('fLib').focus();toast('Indiquez un libellé.');return}
+  if(!(mt>0)){$('fMt').focus();toast('Montant invalide.');return}
+  if(!(taux>0)){$('fTaux').focus();toast('Taux invalide.');return}
+  const id=edit||('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const old=deps.find(x=>x.id===id);
+  const doc={lib:$('fLib').value.trim(),mt,dev,taux,date:$('fDate').value||fmtISO(new Date()),cat:$('fCat').value,pay:sPay.get(),pour:cfg.partage?sPour.get():(old?.pour||'ab'),cree:old?.cree||Date.now(),modif:Date.now()};
+  db.doc('depenses/'+id).set(doc).catch(err=>toast('Enregistrement refusé : '+(err?.code||err)));toast(edit?'Dépense modifiée.':'Dépense ajoutée.');resetForm();if(tel()){plier('blocForm',false);scrollTo({top:0,behavior:'smooth'})}});
+$('bAnn').addEventListener('click',resetForm);
+$('bSup').addEventListener('click',async()=>{const d=deps.find(x=>x.id===edit);if(!d)return;const {id,...data}=d;
+  db.doc('depenses/'+id).delete().catch(()=>toast('Suppression refusée.'));resetForm();toast('« '+d.lib+' » supprimée.',()=>db.doc('depenses/'+id).set(data))});
+
+// ---------- calculs et affichage ----------
+function nbJours(a,b){return Math.round((parseDate(b)-parseDate(a))/864e5)+1}
+function renderBudget(tot){
+  const B=cfg.budget,today=fmtISO(new Date()),total=Math.max(nbJours(cfg.deb,cfg.fin),1);
+  const deb=today>cfg.deb?today:cfg.deb, rest=today>cfg.fin?0:Math.max(nbJours(deb,cfg.fin),0);
+  $('bJourDet').textContent=rest?rest+' jour'+(rest>1?'s':'')+' restant'+(rest>1?'s':'')+' sur '+total+' (du '+fmtDate(cfg.deb)+' au '+fmtDate(cfg.fin)+')':'Séjour terminé';
+  if(!(B>0)){$('bReste').textContent='Budget non défini';$('bReste').className='reste';$('bJauge').style.width='0';$('bDet').textContent='Dépensé : '+fmt(tot)+'. Fixez un budget dans le menu ☰ › Réglages.';$('bJour').textContent='—';$('mReste').textContent='—';$('mJour').textContent='—';$('rBud').textContent='À définir';return}
+  const r=B-tot,p=Math.min(tot/B*100,100);
+  $('bReste').textContent=r>=0?fmt(r):'Dépassé de '+fmt(-r);$('bReste').className='reste'+(r<0?' neg':'');
+  $('bJauge').style.width=p.toFixed(1)+'%';$('bJauge').className=r<0?'neg':'';
+  $('bDet').textContent='Dépensé '+fmt(tot)+' sur '+fmt(B)+' ('+Math.round(tot/B*100)+' %). Prévu : '+fmt(B/total)+' par jour.';
+  $('bJour').textContent=rest&&r>0?fmt(r/rest):fmt(0);
+  $('mReste').textContent=$('bReste').textContent;$('mJour').textContent=$('bJour').textContent;$('rBud').textContent=$('bReste').textContent+' · '+$('bJour').textContent+' / jour';
+}
+function render(){
+  document.body.classList.toggle('sansPartage',!cfg.partage);
+  const f=$('filtre').value, list=deps.filter(d=>!f||d.cat===f);
+  let tot=0,paid={a:0,b:0},owe={a:0,b:0};
+  for(const d of deps){const v=eur(d);if(d.cat!=='Remboursement')tot+=v;paid[d.pay]+=v;
+    if(d.pour==='ab'){owe.a+=v/2;owe.b+=v/2}else owe[d.pour]+=v}
+  const net=paid.a-owe.a; // > 0 : B doit à A
+  $('kTotal').textContent=fmt(tot);
+  renderBudget(tot);
+  $('kAlab').textContent='Avancé par '+cfg.a;$('kBlab').textContent='Avancé par '+cfg.b;
+  $('kA').textContent=fmt(paid.a);$('kB').textContent=fmt(paid.b);
+  $('sPay').children[0].textContent=$('sPour').children[1].textContent=cfg.a;
+  $('sPay').children[1].textContent=$('sPour').children[2].textContent=cfg.b;
+  if(!deps.length){$('phrase').textContent='Aucune dépense pour l’instant';$('phrase2').textContent='Le solde s’affiche ici dès la première dépense.'}
+  else if(Math.abs(net)<0.005){$('phrase').textContent='Vous êtes à l’équilibre';$('phrase2').textContent='Personne ne doit rien à l’autre.'}
+  else{const deb=net>0?cfg.b:cfg.a,cre=net>0?cfg.a:cfg.b;$('phrase').textContent=deb+' doit '+fmt(Math.abs(net))+' à '+cre;$('phrase2').textContent='Montant en euros, dollars convertis au taux de chaque dépense.'}
+
+  $('rSol').textContent=$('phrase').textContent;$('rListe').textContent=deps.length+' dépense'+(deps.length>1?'s':'');
+  if(!list.length){$('vue').innerHTML='<div class="vide">'+(deps.length?'Aucune dépense dans cette catégorie.':'Ajoutez votre première dépense avec le formulaire.')+'</div>';return}
+  if(vue==='liste'){
+    const rows=[...list].sort((x,y)=>y.date.localeCompare(x.date)||y.cree-x.cree);
+    $('vue').innerHTML='<div class="tw"><table><thead><tr><th class="pc">Date</th><th>Libellé</th><th class="pc">Payé par</th><th class="pc colPour">Pour</th><th class="n pc">Montant</th><th class="n">En €</th></tr></thead><tbody>'+
+      rows.map(d=>`<tr tabindex="0" data-id="${esc(d.id)}" class="${d.id===edit?'sel':''}"><td class="pc">${fmtDate(d.date)}</td><td>${esc(d.lib)}<span class="lmeta">${fmtDate(d.date)} · ${esc(nom(d.pay))}${cfg.partage?' → '+esc(d.pour==='ab'?'les deux':nom(d.pour)):''} · ${esc(d.cat)}</span><span class="pill pc-only">${esc(d.cat)}</span></td><td class="pc">${esc(nom(d.pay))}</td><td class="pc nw colPour">${esc(nom(d.pour))}</td><td class="n pc">${fmt(d.mt,d.dev==='USD'?'USD':'EUR')}${d.dev==='USD'?'<br><span class="mute">× '+esc(String(d.taux).replace('.',','))+'</span>':''}</td><td class="n"><b>${fmt(eur(d))}</b>${d.dev==='USD'?'<span class="lorig">'+fmt(d.mt,'USD')+'</span>':''}</td></tr>`).join('')+
+      '</tbody></table></div><div class="hint">Touchez une ligne pour la modifier ou la supprimer.</div>';
+  }else{
+    const g={};for(const d of list){if(d.cat==='Remboursement'&&!f)continue;const k=vue==='cat'?d.cat:d.date;g[k]=(g[k]||0)+eur(d)}
+    const ks=Object.keys(g).sort(vue==='cat'?(x,y)=>g[y]-g[x]:(x,y)=>x.localeCompare(y)),max=Math.max(...ks.map(k=>g[k]),1e-9);
+    if(vue==='cat'){for(const c of CATS)if(cfg.env[c]>0&&!(c in g)&&(!f||f===c))g[c]=0;
+      const ks2=Object.keys(g).sort((x,y)=>g[y]-g[x]);
+      $('vue').innerHTML='<div class="bars">'+ks2.map(k=>{const e=cfg.env[k]>0?cfg.env[k]:0,ref=e||Math.max(...ks2.map(x=>g[x]),1e-9),over=e&&g[k]>e;
+        return `<div class="r"><span>${esc(k)}</span><span class="t"><i class="${over?'neg':''}" style="width:${Math.min(g[k]/ref*100,100).toFixed(1)}%"></i></span><b>${fmt(g[k])}${e?'<br><span class="mute">'+(over?'dépassé de '+fmt(g[k]-e):'reste '+fmt(e-g[k]))+' sur '+fmt(e)+'</span>':''}</b></div>`}).join('')+'</div><div class="hint">Enveloppes par catégorie : menu ☰ › Réglages. Les remboursements entre vous ne comptent pas comme des dépenses.</div>';return}
+    $('vue').innerHTML='<div class="bars">'+ks.map(k=>`<div class="r"><span>${esc(jourLong(k))}</span><span class="t"><i class="${cfg.budget>0&&g[k]>cfg.budget/Math.max(nbJours(cfg.deb,cfg.fin),1)?'neg':''}" style="width:${(g[k]/max*100).toFixed(1)}%"></i></span><b>${fmt(g[k])}</b></div>`).join('')+'</div>'+(cfg.budget>0?'<div class="hint">En corail : jours au-dessus du budget prévu par jour.</div>':'');
+  }
+}
+$('vue').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){const d=deps.find(x=>x.id===tr.dataset.id);d&&loadForm(d)}});
+$('vue').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-id]');if(tr){e.preventDefault();tr.click()}}});
+
+// ---------- menu ----------
+$('burger').addEventListener('click',e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden;if(!$('menu').hidden)$('menu').querySelector('button').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('menu').hidden=true;$('mReg').style.display=$('mVid').style.display='none'}});
+$('menu').addEventListener('click',async e=>{const a=e.target.dataset.a;if(!a)return;$('menu').hidden=true;
+  if(a==='reglages'){sPart.set(cfg.partage?'oui':'non');$('rA').value=cfg.a;$('rB').value=cfg.b;$('rTaux').value=String(cfg.taux).replace('.',',');$('rBud').value=cfg.budget?String(cfg.budget).replace('.',','):'';$('rDeb').value=cfg.deb;$('rFin').value=cfg.fin;
+    $('rEnv').innerHTML=CATS.filter(c=>c!=='Remboursement').map((c,i)=>`<label for="rE${i}">${c}</label><input id="rE${i}" data-c="${c}" inputmode="decimal" value="${cfg.env[c]>0?String(cfg.env[c]).replace('.',','):''}">`).join('');$('mReg').style.display='flex';$('rA').focus()}
+  if(a==='deco'){quitter&&quitter();return}
+  if(a==='vider'){$('vTxt').value='';$('mVid').style.display='flex';$('vTxt').focus()}
+  if(a==='csv'){const l=['Date;Libellé;Catégorie;Payé par;Pour;Montant;Devise;Taux;Montant en €'].concat([...deps].sort((x,y)=>x.date.localeCompare(y.date)).map(d=>[fmtDate(d.date),d.lib.replace(/;/g,','),d.cat,nom(d.pay),nom(d.pour),String(d.mt).replace('.',','),d.dev,String(d.taux).replace('.',','),eur(d).toFixed(2).replace('.',',')].join(';')));
+    try{await navigator.clipboard.writeText(l.join('\n'));toast('Dépenses copiées : collez-les dans LibreOffice Calc.')}catch{toast('Copie refusée par le navigateur.')}}});
+async function saveReg(){const t=num($('rTaux').value),b=$('rBud').value.trim()?num($('rBud').value):0;
+  if(!(t>0)){$('rTaux').focus();toast('Taux invalide.');return}if(!(b>=0)){$('rBud').focus();toast('Budget invalide.');return}
+  const deb=$('rDeb').value||cfg.deb,fin=$('rFin').value||cfg.fin;if(fin<deb){$('rFin').focus();toast('Le départ doit suivre l’arrivée.');return}
+  const env={};for(const e of $('rEnv').querySelectorAll('input')){if(!e.value.trim())continue;const v=num(e.value);if(!(v>=0)){e.focus();toast('Enveloppe invalide : '+e.dataset.c);return}if(v>0)env[e.dataset.c]=v}
+  const n={partage:sPart.get()==='oui',a:$('rA').value.trim()||'A',b:$('rB').value.trim()||'B',taux:t,budget:b,deb,fin,env};
+  db.doc('config/params').set(n).catch(()=>toast('Enregistrement refusé.'));$('mReg').style.display='none';toast('Réglages enregistrés.')}
+$('rOk').addEventListener('click',saveReg);
+$('mReg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveReg()}});
+$('rAnn').addEventListener('click',()=>$('mReg').style.display='none');
+async function vider(){if($('vTxt').value.trim().toUpperCase()!=='VIDER'){$('vTxt').focus();toast('Tapez VIDER pour confirmer.');return}
+  const sauv=deps.map(d=>({...d}));$('mVid').style.display='none';
+  for(const d of sauv)db.doc('depenses/'+d.id).delete().catch(()=>{});
+  toast(sauv.length+' dépenses effacées.',()=>{for(const {id,...x} of sauv)db.doc('depenses/'+id).set(x).catch(()=>{})})}
+$('vOk').addEventListener('click',vider);
+$('vTxt').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vider()}});
+$('vAnn').addEventListener('click',()=>$('mVid').style.display='none');
+
+// ---------- connexion Firebase ----------
+// Collez ici la configuration de votre projet Firebase (console Firebase › Paramètres du projet › Vos applications).
+// Ces valeurs ne sont pas secrètes : la sécurité repose sur la connexion et sur les règles Firestore.
+const FIREBASE_CONFIG={apiKey:"AIzaSyDpxYW1IUmnDpk_L4ql4Fip5kjLhjPf76A",authDomain:"hub-gestion-22482.firebaseapp.com",projectId:"hub-gestion-22482",storageBucket:"hub-gestion-22482.firebasestorage.app",messagingSenderId:"443013486699",appId:"1:443013486699:web:1a5e32afd9508e7321792e"};
+const COLL={depenses:'budgetStMartin_depenses',config:'budgetStMartin_config'};
+resetForm();
+const bandeau=m=>{$('bandeau').textContent=m;$('bandeau').style.display=m?'block':'none'};
+const lMsg=m=>{$('lMsg').textContent=m};
+$('lOeil').addEventListener('click',()=>{const p=$('lPass');p.type=p.type==='password'?'text':'password'});
+(async()=>{
+  if(FIREBASE_CONFIG.apiKey==='A_REMPLIR'){lMsg('Configuration Firebase manquante : complétez FIREBASE_CONFIG dans le fichier.');$('etat').textContent='non configuré';return}
+  const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+  let app,au,fs;
+  try{[app,au,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')])}
+  catch{lMsg('Impossible de charger Firebase : vérifiez la connexion internet.');return}
+  const A=app.initializeApp(FIREBASE_CONFIG),AU=au.getAuth(A);
+  let F;try{F=fs.initializeFirestore(A,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch{F=fs.getFirestore(A)}
+  const seg=p=>{const s=p.split('/');s[0]=COLL[s[0]]||s[0];return s};
+  const w=s=>({exists:s.exists(),id:s.id,data:()=>s.data()});
+  const api={doc:p=>{const ref=fs.doc(F,...seg(p));return{set:o=>fs.setDoc(ref,o),delete:()=>fs.deleteDoc(ref),onSnapshot:(cb,er)=>fs.onSnapshot(ref,s=>cb(w(s)),er)}},
+    collection:p=>({onSnapshot:(cb,er)=>fs.onSnapshot(fs.collection(F,...seg(p)),{includeMetadataChanges:true},s=>cb({docs:s.docs.map(w),attente:s.metadata.hasPendingWrites,cache:s.metadata.fromCache}),er)})};
+  let stops=[];
+  quitter=()=>au.signOut(AU);
+  $('lForm').addEventListener('submit',async e=>{e.preventDefault();lMsg('Connexion…');$('lOk').disabled=true;
+    try{await au.signInWithEmailAndPassword(AU,$('lMail').value.trim(),$('lPass').value);lMsg('')}
+    catch(err){lMsg(/invalid|wrong|not-found|credential/.test(err.code)?'E-mail ou mot de passe incorrect.':err.code==='auth/too-many-requests'?'Trop d’essais : réessayez dans quelques minutes.':err.code==='auth/network-request-failed'?'Pas de réseau.':'Connexion refusée ('+err.code+').');$('lPass').select()}
+    finally{$('lOk').disabled=false}});
+  $('lOubli').addEventListener('click',async()=>{const m=$('lMail').value.trim();if(!m){$('lMail').focus();lMsg('Saisissez d’abord votre adresse e-mail.');return}
+    try{await au.sendPasswordResetEmail(AU,m);lMsg('Si ce compte existe, un e-mail de réinitialisation vient d’être envoyé.')}catch{lMsg('Envoi impossible pour le moment.')}});
+  au.onAuthStateChanged(AU,u=>{stops.forEach(f=>f());stops=[];
+    if(!u){db=null;deps=[];render();$('login').style.display='flex';$('lPass').value='';$('etat').textContent='déconnecté';setTimeout(()=>$('lMail').focus(),50);return}
+    $('login').style.display='none';db=api;$('etat').textContent='synchronisation…';resetForm();
+    stops.push(db.collection('depenses').onSnapshot(s=>{bandeau('');deps=s.docs.map(x=>({id:x.id,...x.data()}));
+        $('etat').textContent=s.attente||s.cache?'hors ligne : saisies gardées sur l’appareil, envoi au retour du réseau':'synchronisé ✓';render()},
+      err=>{$('etat').textContent='accès refusé';bandeau(err.code==='permission-denied'?'Ce compte n’est pas autorisé à voir ce budget. Déconnectez-vous (menu ☰) et utilisez un des deux comptes prévus.':'Lecture impossible : '+err.code)}));
+    stops.push(db.doc('config/params').onSnapshot(s=>{if(s.exists){const d=s.data();cfg={partage:d.partage===true,a:d.a||'A',b:d.b||'B',taux:d.taux>0?d.taux:0.86,budget:d.budget||0,deb:d.deb||'2026-12-27',fin:d.fin||'2027-01-01',env:d.env||{}};
+      if(!edit&&sDev.get()==='EUR')$('fTaux').value=String(cfg.taux).replace('.',',');render()}},()=>{}));
+  });
+})();
+}
+</script>
+
+</body>
+</html>
