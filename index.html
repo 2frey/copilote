@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- v1.6 sécurité : seuls les scripts de la page et de Firebase sont autorisés -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com; frame-src https://hub-gestion-22482.firebaseapp.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<script>/* v1.6 sécurité : la page refuse de s’afficher dans le cadre d’un autre site */ if (window.top !== window.self) document.documentElement.style.display = "none";</script>
 <title>Copilote</title>
-<!-- Copilote (ex-Mon QG), hub d’outils adultes de Fred — version 1.5 — 20/12/2026 (Copilote commun aux deux comptes, lien budget v1.5) -->
-<meta name="hub-version" content="1.5">
+<!-- Copilote (ex-Mon QG), hub d’outils adultes de Fred — version 1.6 — 20/12/2026 (sécurité : filtre des liens, cache effacé à la déconnexion, CSP, anti-cadre, Firebase 13.5.1 ; lien budget v1.6) -->
+<meta name="hub-version" content="1.6">
 <style>
 :root{--bg:#EAE1CF;--ink:#14120F;--mute:#4F4738;--line:#CDBFA3;--card:#FFFDF8;--or:#7D5E26;--or2:#A67C2E;--ibg:#F1E7D2;--rouge:#9B2C1F;
 --titre:"Didot","Bodoni MT","Palatino Linotype",Palatino,Georgia,serif;--corps:"Segoe UI",system-ui,-apple-system,sans-serif;
@@ -109,7 +112,7 @@ body.verrou .cnx{display:grid}
 <body>
 <div class="cnx" id="cnx">
   <div class="carte">
-    <h1><em>Copilote</em><span class="ver">v1.5</span></h1>
+    <h1><em>Copilote</em><span class="ver">v1.6</span></h1>
     <div class="sous">Espace privé : connecte-toi pour continuer</div>
     <form id="pConnexion" novalidate>
       <label for="cMail">Adresse e-mail</label><input id="cMail" type="email" autocomplete="username" inputmode="email" required>
@@ -139,7 +142,7 @@ body.verrou .cnx{display:grid}
   <div class="haut">
     <div>
       <div class="date" id="date"></div>
-      <h1><em>Copilote</em><span class="ver">v1.5</span></h1>
+      <h1><em>Copilote</em><span class="ver">v1.6</span></h1>
       <div class="sous">Ma tour de contrôle du quotidien</div>
     </div>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
@@ -170,12 +173,12 @@ body.verrou .cnx{display:grid}
   <div id="liste"></div>
   <div class="ajout"><button class="btn prim" id="btnCat">＋ Nouvelle catégorie</button><button class="btn" id="btnOutil">＋ Ajouter un outil</button></div>
 </main>
-<footer>Copilote v1.5 — 20/12/2026 · <span id="etat">connexion…</span></footer>
+<footer>Copilote v1.6 — 20/12/2026 · <span id="etat">connexion…</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
-const HUB_VERSION = "1.5";
+const HUB_VERSION = "1.6";
 /* ===== Configuration d’origine (sert aussi pour « Restaurer l’origine ») ===== */
 const ORIGINE = {
   cats: [
@@ -190,7 +193,7 @@ const ORIGINE = {
   ],
   outils: [
     {id:"budget-stmartin", nom:"Budget Saint-Martin", desc:"Reste par jour, euros et dollars, deux comptes",
-     url:"budget-saint-martin-v1.5.html", version:"1.5", ico:"🏝️", cats:["voyages","argent"]}
+     url:"budget-saint-martin-v1.6.html", version:"1.6", ico:"🏝️", cats:["voyages","argent"]}
   ]
 };
 const EMOJIS = ["💶","💳","🏦","📈","✈️","🏝️","🚗","🗺️","🏠","🔧","💡","🌿","👨‍👩‍👧","🎒","🎓","🛒","🍳","🥗","📄","🗂️","📅","🩺","💊","🏃","💼","🖥️","📞","🎁","🎉","⭐","📚","🧰"];
@@ -229,7 +232,8 @@ const catPar = id => config.cats.find(c => c.id === id);
 const nouvelId = (base, liste) => { const s = norm(base).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x"; let id = s, n = 2; while (liste.some(x => x.id === id)) id = s + "-" + n++; return id; };
 const pad = n => String(n).padStart(2, "0");
 const fmtDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-const urlSure = u => /^\s*(javascript|data|vbscript):/i.test(u || "") ? "#" : u;
+/* v1.6 : le navigateur analyse l’adresse (il ignore tabulations et caractères invisibles) ; seuls http et https passent */
+const urlSure = u => { const s = String(u || "").trim(); if (!s) return "#"; try { const p = new URL(s, location.href).protocol; return (p === "https:" || p === "http:" || p === location.protocol) ? s : "#"; } catch(e) { return "#"; } };
 
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
 
@@ -555,7 +559,7 @@ function charger(premiere){
 /* Configuration publique du projet Firebase « hub adultes » (la même que dans le budget). Les accès sont protégés par les règles Firestore. */
 const FIREBASE_CONFIG = {apiKey:"AIzaSyDpxYW1IUmnDpk_L4ql4Fip5kjLhjPf76A", authDomain:"hub-gestion-22482.firebaseapp.com", projectId:"hub-gestion-22482", storageBucket:"hub-gestion-22482.firebasestorage.app", messagingSenderId:"443013486699", appId:"1:443013486699:web:1a5e32afd9508e7321792e"};
 const COLLECTION = "copilote";
-const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+const FB = "https://www.gstatic.com/firebasejs/13.5.1/";
 
 const cMsg = (m, ok) => { const e = $("cMsg"); e.textContent = m || ""; e.classList.toggle("ok", !!ok); };
 function panneau(nom){
@@ -594,7 +598,8 @@ document.body.classList.add("verrou");
   const A = app.initializeApp(FIREBASE_CONFIG), AU = au.getAuth(A);
   AU.languageCode = "fr";
   let F; try { F = fs.initializeFirestore(A, {localCache: fs.persistentLocalCache({tabManager: fs.persistentMultipleTabManager()})}); } catch(e) { F = fs.getFirestore(A); }
-  deconnecter = () => au.signOut(AU);
+  /* v1.6 : à la déconnexion, on efface aussi la copie des données gardée dans le navigateur */
+  deconnecter = async () => { try { await au.signOut(AU); await fs.terminate(F); await fs.clearIndexedDbPersistence(F); } catch(e) {} location.reload(); };
 
   $("pConnexion").addEventListener("submit", async e => {
     e.preventDefault();
