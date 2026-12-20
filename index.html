@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilote</title>
+<!-- Copilote (ex-Mon QG), hub d’outils adultes de Fred — version 1.4 — 20/12/2026 (configuration Firebase hub-gestion, lien budget v1.4) -->
+<meta name="hub-version" content="1.4">
+<style>
+:root{--bg:#EAE1CF;--ink:#14120F;--mute:#4F4738;--line:#CDBFA3;--card:#FFFDF8;--or:#7D5E26;--or2:#A67C2E;--ibg:#F1E7D2;--rouge:#9B2C1F;
+--titre:"Didot","Bodoni MT","Palatino Linotype",Palatino,Georgia,serif;--corps:"Segoe UI",system-ui,-apple-system,sans-serif;
+--ombre:0 1px 0 rgba(255,255,255,.8) inset,0 2px 6px rgba(60,45,15,.10),0 16px 36px rgba(60,45,15,.16)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--corps);overflow-x:clip}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 6px;position:relative}
+.haut{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.date{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+h1{font-family:var(--titre);font-weight:600;font-size:clamp(34px,6vw,50px);line-height:1;margin:0}
+h1 em{color:var(--or)}
+.ver{font:600 11px var(--corps);letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;border-radius:99px;padding:2px 8px;margin-left:10px;vertical-align:middle;color:var(--mute)}
+.sous{font-style:italic;color:var(--mute);margin-top:6px;font-size:15px}
+.burger{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer;box-shadow:var(--ombre);color:var(--ink)}
+.menu{position:absolute;right:max(20px,calc((100vw - 1100px)/2 + 20px));top:88px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--ombre);z-index:40;min-width:270px;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:11px 16px;font:inherit;min-height:44px;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--ibg)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.menu .danger{color:var(--rouge)}
+.rech{margin-top:18px;position:relative;max-width:560px}
+.rech input{width:100%;font:inherit;min-height:48px;padding:10px 44px 10px 42px;border:1px solid #BFAE8C;border-radius:10px;background:var(--card);color:var(--ink)}
+.rech .loupe{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}
+.rech kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:11px var(--corps);border:1px solid var(--mute);border-radius:4px;padding:0 5px;color:var(--mute)}
+.bandeau-edit{display:none;margin-top:14px;background:var(--ink);color:#F1E7D2;border-radius:10px;padding:10px 14px;align-items:center;gap:10px;flex-wrap:wrap}
+body.edition .bandeau-edit{display:flex}
+.bandeau-edit span{flex:1;font-size:14px}
+nav.cats{position:sticky;top:0;z-index:20;background:var(--bg)}
+nav.cats .w{display:flex;gap:8px;overflow-x:auto;padding:12px 20px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:#2f2a22;border-radius:99px;padding:6px 15px;min-height:40px;font:inherit;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#FFFDF8}
+.chip .n{opacity:.65;font-size:12.5px;margin-left:5px}
+main{padding:4px 0 60px}
+section{margin-top:22px}
+h2{font-family:var(--titre);font-style:italic;font-weight:400;font-size:24px;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .fil{flex:1;height:1px;background:#BFAE8C;min-width:30px}
+.outils-h2{display:none;gap:4px}
+body.edition .outils-h2{display:flex}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-width:36px;height:36px;font-size:15px;cursor:pointer;font-family:var(--corps);font-style:normal;padding:0 8px}
+.mini:hover{background:var(--ibg)}
+.mini.danger{color:var(--rouge)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.outil{position:relative;display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:10px;padding:18px 48px 18px 18px;color:inherit;text-decoration:none;box-shadow:var(--ombre);min-height:96px;transition:transform .12s}
+a.outil:hover{transform:translateY(-2px)}
+.outil:focus-visible,.chip:focus-visible,.mini:focus-visible,.burger:focus-visible,input:focus-visible,.pill:focus-visible,.etoile:focus-visible,button:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--ibg)}
+.outil b{display:block;font-family:var(--titre);font-weight:600;font-size:17px;line-height:1.25}
+.outil small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.outil .v{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:8px}
+.etoile{position:absolute;top:8px;right:8px;width:38px;height:38px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mute);border-radius:8px}
+.etoile[aria-pressed=true]{color:var(--or2)}
+.outil .acts{display:none;gap:4px;margin-top:10px;flex-wrap:wrap}
+body.edition .outil .acts{display:flex}
+body.edition .outil{outline:1px dashed #BFAE8C;outline-offset:3px}
+.vide{border:1px dashed #BFAE8C;border-radius:10px;padding:14px;color:var(--mute);font-size:14px;background:rgba(255,253,248,.45)}
+.recents{display:flex;gap:8px;flex-wrap:wrap}
+.recents a{display:inline-flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:inherit;text-decoration:none;font-size:14px;min-height:40px}
+.ajout{display:none;margin-top:22px;gap:10px;flex-wrap:wrap}
+body.edition .ajout{display:flex}
+.btn{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.prim{background:var(--or);border-color:var(--or);color:#FFFDF8;font-weight:600}
+.btn.danger{background:var(--rouge);border-color:var(--rouge);color:#fff;font-weight:600}
+.btn.clair{background:transparent;color:#F1E7D2;border-color:#6b604c}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:10px 0 30px}
+.voile{position:fixed;inset:0;background:rgba(20,18,15,.45);display:grid;place-items:center;z-index:60;padding:16px}
+.modale{background:var(--card);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);width:min(520px,100%);max-height:90vh;overflow:auto;padding:22px}
+.modale h3{font-family:var(--titre);font-weight:600;font-size:22px;margin:0 0 12px}
+.modale p{margin:0 0 12px;color:#2f2a22}
+.modale label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+.modale input{width:100%;font:inherit;min-height:44px;padding:8px 12px;border:1px solid #BFAE8C;border-radius:10px;background:#fff;color:var(--ink)}
+.modale .deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modale .pied{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;user-select:none;font-size:14px;background:#fff;min-height:38px;display:flex;align-items:center}
+.pill[aria-checked=true]{background:var(--or);border-color:var(--or);color:#fff}
+.emojis{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.emojis div{width:38px;height:38px;display:grid;place-items:center;border-radius:8px;cursor:pointer;font-size:19px;border:1px solid transparent}
+.emojis div:hover,.emojis div:focus-visible{border-color:var(--line);background:var(--ibg)}
+.err{color:var(--rouge);font-size:13.5px;margin-top:8px;min-height:1em}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#F1E7D2;padding:10px 18px;border-radius:99px;font-size:14px;transition:transform .25s,opacity .25s;z-index:70;max-width:90vw;text-align:center;opacity:0;pointer-events:none}
+body.verrou header,body.verrou nav.cats,body.verrou main,body.verrou footer{display:none}
+.cnx{display:none;min-height:100vh;place-items:center;padding:24px 16px}
+body.verrou .cnx{display:grid}
+.cnx .carte{background:var(--card);border-radius:16px;box-shadow:var(--ombre);width:min(420px,100%);padding:30px 26px}
+.cnx h1{font-size:44px}
+.cnx .sous{margin-bottom:18px}
+.cnx label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 4px}
+.cnx input{width:100%;font:inherit;min-height:46px;padding:8px 12px;border:1px solid #BFAE8C;border-radius:10px;background:#fff;color:var(--ink)}
+.cnx .btn{width:100%;margin-top:18px}
+.cnx .lien{background:none;border:0;color:var(--or);font:inherit;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:8px 0;margin-top:10px;display:block}
+.cnx .info{font-size:14px;color:#2f2a22;background:var(--ibg);border-radius:10px;padding:10px 12px;margin:0 0 6px}
+.cnx .msg{min-height:1.4em;margin-top:12px;font-size:14px;color:var(--rouge)}
+.cnx .msg.ok{color:#2d6a3e}
+.cnx .mdp{position:relative}
+.cnx .mdp input{padding-right:48px}
+.cnx .oeil{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;cursor:pointer;font-size:17px}
+.menu .qui{padding:10px 16px 6px;font-size:13px;color:var(--mute);word-break:break-all}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<div class="cnx" id="cnx">
+  <div class="carte">
+    <h1><em>Copilote</em><span class="ver">v1.4</span></h1>
+    <div class="sous">Espace privé : connecte-toi pour continuer</div>
+    <form id="pConnexion" novalidate>
+      <label for="cMail">Adresse e-mail</label><input id="cMail" type="email" autocomplete="username" inputmode="email" required>
+      <label for="cPass">Mot de passe</label><div class="mdp"><input id="cPass" type="password" autocomplete="current-password" required><button type="button" class="oeil" data-cible="cPass" aria-label="Afficher le mot de passe">👁</button></div>
+      <button class="btn prim" id="cOk" type="submit">Se connecter</button>
+      <button class="lien" type="button" id="cOubli">Mot de passe oublié ?</button>
+    </form>
+    <form id="pOubli" hidden novalidate>
+      <p class="info">Saisis ton adresse. Si elle est enregistrée, tu reçois un e-mail avec ton code de réinitialisation.</p>
+      <label for="oMail">Adresse e-mail</label><input id="oMail" type="email" autocomplete="username" inputmode="email" required>
+      <button class="btn prim" id="oOk" type="submit">Envoyer le code</button>
+      <button class="lien" type="button" id="oCode">J’ai déjà reçu le code</button>
+      <button class="lien" type="button" data-retour>← Retour à la connexion</button>
+    </form>
+    <form id="pCode" hidden novalidate>
+      <p class="info">Copie le code reçu par e-mail (ou tout le lien de l’e-mail) et colle-le ici, puis choisis ton nouveau mot de passe.</p>
+      <label for="kCode">Code reçu par e-mail</label><input id="kCode" autocomplete="one-time-code" spellcheck="false">
+      <label for="kPass">Nouveau mot de passe (8 caractères minimum)</label><div class="mdp"><input id="kPass" type="password" autocomplete="new-password"><button type="button" class="oeil" data-cible="kPass" aria-label="Afficher le mot de passe">👁</button></div>
+      <label for="kPass2">Confirme le nouveau mot de passe</label><input id="kPass2" type="password" autocomplete="new-password">
+      <button class="btn prim" id="kOk" type="submit">Changer mon mot de passe</button>
+      <button class="lien" type="button" data-retour>← Retour à la connexion</button>
+    </form>
+    <div class="msg" id="cMsg" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<header><div class="w">
+  <div class="haut">
+    <div>
+      <div class="date" id="date"></div>
+      <h1><em>Copilote</em><span class="ver">v1.4</span></h1>
+      <div class="sous">Ma tour de contrôle du quotidien</div>
+    </div>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+  </div>
+  <div class="rech"><span class="loupe" aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Chercher un outil…" aria-label="Chercher un outil" autocomplete="off"><kbd>/</kbd></div>
+  <div class="bandeau-edit"><span>✎ Mode Organiser : ajoute, renomme, déplace ou supprime catégories et outils.</span><button class="btn clair" id="finEdit">Terminer</button></div>
+</div>
+<div class="menu" id="menu" hidden>
+  <button data-a="organiser">✎ Organiser (catégories et outils)</button>
+  <button data-a="nouvCat">＋ Nouvelle catégorie</button>
+  <button data-a="nouvOutil">＋ Ajouter un outil</button>
+  <hr>
+  <button data-a="exporter">⤓ Exporter ma configuration</button>
+  <button data-a="importer">⤒ Importer une configuration</button>
+  <hr>
+  <button data-a="viderFav">Vider favoris et récents</button>
+  <button data-a="restaurer" class="danger">Restaurer l’origine</button>
+  <hr>
+  <div class="qui" id="qui"></div>
+  <button data-a="deconnexion">⎋ Se déconnecter</button>
+</div>
+</header>
+<input type="file" id="fichier" accept=".json,application/json" hidden>
+<nav class="cats" aria-label="Catégories"><div class="w" id="cats"></div></nav>
+<main class="w">
+  <section id="secFav"><h2>Favoris <span class="fil"></span></h2><div class="grille" id="fav"></div></section>
+  <section id="secRec"><h2>Ouverts récemment <span class="fil"></span></h2><div class="recents" id="rec"></div></section>
+  <div id="liste"></div>
+  <div class="ajout"><button class="btn prim" id="btnCat">＋ Nouvelle catégorie</button><button class="btn" id="btnOutil">＋ Ajouter un outil</button></div>
+</main>
+<footer>Copilote v1.4 — 20/12/2026 · <span id="etat">connexion…</span></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const HUB_VERSION = "1.4";
+/* ===== Configuration d’origine (sert aussi pour « Restaurer l’origine ») ===== */
+const ORIGINE = {
+  cats: [
+    {id:"argent",  nom:"Argent & budget",     ico:"💶"},
+    {id:"voyages", nom:"Voyages & sorties",   ico:"✈️"},
+    {id:"maison",  nom:"Maison",              ico:"🏠"},
+    {id:"famille", nom:"Famille & école",     ico:"👨‍👩‍👧"},
+    {id:"courses", nom:"Courses & cuisine",   ico:"🛒"},
+    {id:"papiers", nom:"Papiers & démarches", ico:"📄"},
+    {id:"sante",   nom:"Santé",               ico:"🩺"},
+    {id:"travail", nom:"Travail",             ico:"💼"}
+  ],
+  outils: [
+    {id:"budget-stmartin", nom:"Budget Saint-Martin", desc:"Reste par jour, euros et dollars, deux comptes",
+     url:"budget-saint-martin-v1.4.html", version:"1.4", ico:"🏝️", cats:["voyages","argent"]}
+  ]
+};
+const EMOJIS = ["💶","💳","🏦","📈","✈️","🏝️","🚗","🗺️","🏠","🔧","💡","🌿","👨‍👩‍👧","🎒","🎓","🛒","🍳","🥗","📄","🗂️","📅","🩺","💊","🏃","💼","🖥️","📞","🎁","🎉","⭐","📚","🧰"];
+
+/* ===== Stockage local ===== */
+const CLE = "copilote_";
+/* config, favoris, récents et « vus » sont dans Firebase (un document par compte) ; le reste (catégorie affichée) sur l’appareil */
+const DISTANT = ["config", "favoris", "recents", "vus"];
+let distant = {};            // copie locale du document Firebase
+let pousserDistant = null;   // branché après la connexion
+const lire = (k, d) => {
+  if (DISTANT.includes(k)) return distant[k] ?? d;
+  try { const v = JSON.parse(localStorage.getItem(CLE + k)); return v ?? d; } catch(e) { return d; }
+};
+const ecrire = (k, v) => {
+  if (DISTANT.includes(k)) { distant[k] = JSON.parse(JSON.stringify(v)); if (pousserDistant) pousserDistant(); return; }
+  try { localStorage.setItem(CLE + k, JSON.stringify(v)); } catch(e) {}
+};
+const copie = o => JSON.parse(JSON.stringify(o));
+function valide(c){ return !!c && Array.isArray(c.cats) && Array.isArray(c.outils); }
+
+let config = copie(ORIGINE);
+let favoris = [];
+let recents = [];
+let catActive = lire("cat", "tout");
+let recherche = "";
+let edition = false;
+function sauver(){ ecrire("config", config); }
+
+/* ===== Utilitaires ===== */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const norm = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const outilPar = id => config.outils.find(o => o.id === id);
+const catPar = id => config.cats.find(c => c.id === id);
+const nouvelId = (base, liste) => { const s = norm(base).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x"; let id = s, n = 2; while (liste.some(x => x.id === id)) id = s + "-" + n++; return id; };
+const pad = n => String(n).padStart(2, "0");
+const fmtDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const urlSure = u => /^\s*(javascript|data|vbscript):/i.test(u || "") ? "#" : u;
+
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
+
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const auj = new Date();
+$("date").textContent = JOURS[auj.getDay()] + " " + auj.getDate() + " " + MOIS[auj.getMonth()] + " " + auj.getFullYear();
+
+/* ===== Modale dessinée dans la page (jamais confirm/alert) ===== */
+let modaleOuverte = null, focusAvant = null;
+function modale(titre, construire, actions){
+  fermerModale();
+  focusAvant = document.activeElement;
+  const voile = el("div", "voile"); const m = el("div", "modale"); m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", titre);
+  m.append(el("h3", null, titre));
+  const corps = el("div"); m.append(corps);
+  const err = el("div", "err");
+  const ctx = construire(corps) || {};
+  m.append(err);
+  const pied = el("div", "pied");
+  let principal = null;
+  actions.forEach(a => {
+    const b = el("button", "btn" + (a.prim ? " prim" : "") + (a.danger ? " danger" : ""), a.label);
+    b.type = "button";
+    b.addEventListener("click", () => { if (!a.fn || a.fn(ctx, err) !== false) fermerModale(); });
+    if (a.prim || a.danger) principal = b;
+    pied.append(b);
+  });
+  m.append(pied); voile.append(m); document.body.append(voile);
+  voile.addEventListener("mousedown", e => { if (e.target === voile) fermerModale(); });
+  m.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); fermerModale(); }
+    if (e.key === "Enter" && e.target.tagName === "INPUT" && principal) { e.preventDefault(); principal.click(); }
+  });
+  modaleOuverte = voile;
+  const premier = m.querySelector("input") || principal || m.querySelector("button");
+  if (premier) setTimeout(() => premier.focus(), 0);
+}
+function fermerModale(){ if (modaleOuverte) { modaleOuverte.remove(); modaleOuverte = null; if (focusAvant && document.contains(focusAvant)) focusAvant.focus(); } }
+let nChamp = 0;
+function champ(parent, label, valeur, ph){ const l = el("label", null, label); const i = el("input"); i.value = valeur || ""; if (ph) i.placeholder = ph; l.htmlFor = i.id = "champ" + (++nChamp); parent.append(l, i); return i; }
+function choixEmoji(parent, input){
+  const box = el("div", "emojis");
+  EMOJIS.forEach(e => { const d = el("div", null, e); d.tabIndex = 0; d.setAttribute("role", "button"); d.setAttribute("aria-label", "Icône " + e);
+    const pick = () => { input.value = e; input.focus(); };
+    d.addEventListener("click", pick); d.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); pick(); } });
+    box.append(d); });
+  parent.append(box);
+}
+
+/* ===== Catégories ===== */
+function formCategorie(id){
+  const c = id ? catPar(id) : null;
+  modale(c ? "Modifier la catégorie" : "Nouvelle catégorie", corps => {
+    const nom = champ(corps, "Nom", c ? c.nom : "", "Ex. Jardin, Voiture, Sport…");
+    const ico = champ(corps, "Icône (emoji)", c ? c.ico : "", "Choisis ci-dessous ou tape un emoji");
+    choixEmoji(corps, ico);
+    return {nom, ico};
+  }, [
+    {label:"Annuler"},
+    {label: c ? "Enregistrer" : "Créer", prim:true, fn:(ctx, err) => {
+      const nom = ctx.nom.value.trim();
+      if (!nom) { err.textContent = "Donne un nom à la catégorie."; ctx.nom.focus(); return false; }
+      if (config.cats.some(x => x.id !== id && norm(x.nom) === norm(nom))) { err.textContent = "Une catégorie porte déjà ce nom."; ctx.nom.focus(); return false; }
+      if (c) { c.nom = nom; c.ico = ctx.ico.value.trim() || "🗂️"; }
+      else config.cats.push({id: nouvelId(nom, config.cats), nom, ico: ctx.ico.value.trim() || "🗂️"});
+      sauver(); rendre(); toast(c ? "Catégorie modifiée" : "Catégorie « " + nom + " » créée");
+    }}
+  ]);
+}
+function supprimerCategorie(id){
+  const c = catPar(id); const n = config.outils.filter(o => o.cats.includes(id)).length;
+  modale("Supprimer « " + c.nom + " » ?", corps => {
+    corps.append(el("p", null, !n ? "Cette catégorie est vide." :
+      n === 1 ? "1 outil y est rangé. Il n’est pas supprimé : il reste dans ses autres catégories, ou passe dans « Sans catégorie »."
+              : n + " outils y sont rangés. Ils ne sont pas supprimés : ils restent dans leurs autres catégories, ou passent dans « Sans catégorie »."));
+  }, [
+    {label:"Annuler"},
+    {label:"Supprimer la catégorie", danger:true, fn:() => {
+      config.cats = config.cats.filter(x => x.id !== id);
+      config.outils.forEach(o => o.cats = o.cats.filter(x => x !== id));
+      if (catActive === id) { catActive = "tout"; ecrire("cat", catActive); }
+      sauver(); rendre(); toast("Catégorie supprimée");
+    }}
+  ]);
+}
+function deplacer(liste, i, dir){ const j = i + dir; if (i < 0 || j < 0 || j >= liste.length) return false; [liste[i], liste[j]] = [liste[j], liste[i]]; return true; }
+
+/* ===== Outils ===== */
+function formOutil(id, catDefaut){
+  const o = id ? outilPar(id) : null;
+  modale(o ? "Modifier l’outil" : "Ajouter un outil", corps => {
+    const nom = champ(corps, "Nom", o ? o.nom : "", "Ex. Liste de courses");
+    const desc = champ(corps, "Description courte", o ? o.desc : "", "À quoi sert-il ?");
+    const url = champ(corps, "Adresse (nom du fichier ou lien)", o ? o.url : "", "ex. courses-v1.0.html ou https://…");
+    const deux = el("div", "deux"); corps.append(deux);
+    const g = el("div"), d = el("div"); deux.append(g, d);
+    const version = champ(g, "Version", o ? o.version : "1.0");
+    const ico = champ(d, "Icône (emoji)", o ? o.ico : "");
+    choixEmoji(corps, ico);
+    corps.append(el("label", null, "Catégories (une ou plusieurs)"));
+    const pills = el("div", "pills"); corps.append(pills);
+    const choisies = new Set(o ? o.cats : (catDefaut ? [catDefaut] : []));
+    config.cats.forEach(c => {
+      const p = el("div", "pill", c.ico + " " + c.nom); p.tabIndex = 0; p.setAttribute("role", "checkbox"); p.setAttribute("aria-checked", choisies.has(c.id));
+      const bascule = () => { choisies.has(c.id) ? choisies.delete(c.id) : choisies.add(c.id); p.setAttribute("aria-checked", choisies.has(c.id)); };
+      p.addEventListener("click", bascule); p.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); bascule(); } });
+      pills.append(p);
+    });
+    if (!config.cats.length) pills.append(el("div", "vide", "Aucune catégorie : l’outil ira dans « Sans catégorie »."));
+    return {nom, desc, url, version, ico, choisies};
+  }, [
+    {label:"Annuler"},
+    {label: o ? "Enregistrer" : "Ajouter", prim:true, fn:(ctx, err) => {
+      const nom = ctx.nom.value.trim(), url = ctx.url.value.trim();
+      if (!nom) { err.textContent = "Donne un nom à l’outil."; ctx.nom.focus(); return false; }
+      if (!url) { err.textContent = "Indique le fichier ou le lien de l’outil."; ctx.url.focus(); return false; }
+      if (urlSure(url) === "#") { err.textContent = "Cette adresse n’est pas acceptée."; ctx.url.focus(); return false; }
+      const donnees = {nom, desc: ctx.desc.value.trim(), url, version: ctx.version.value.trim() || "1.0", ico: ctx.ico.value.trim() || "🧰", cats: config.cats.map(c => c.id).filter(cid => ctx.choisies.has(cid))};
+      if (o) Object.assign(o, donnees); else config.outils.push({id: nouvelId(nom, config.outils), ...donnees});
+      sauver(); rendre(); toast(o ? "Outil modifié" : "« " + nom + " » ajouté");
+    }}
+  ]);
+}
+function supprimerOutil(id){
+  const o = outilPar(id);
+  modale("Retirer « " + o.nom + " » ?", corps => {
+    corps.append(el("p", null, "L’outil disparaît de Copilote et de tes favoris. Son fichier n’est pas effacé : tu pourras le rajouter plus tard."));
+  }, [
+    {label:"Annuler"},
+    {label:"Retirer l’outil", danger:true, fn:() => {
+      config.outils = config.outils.filter(x => x.id !== id);
+      favoris = favoris.filter(x => x !== id); recents = recents.filter(x => x !== id);
+      ecrire("favoris", favoris); ecrire("recents", recents); sauver(); rendre(); toast("Outil retiré");
+    }}
+  ]);
+}
+/* Échange un outil avec son voisin dans la même catégorie */
+function deplacerOutil(id, catId, dir){
+  const dans = config.outils.filter(o => catId === "__sans" ? !o.cats.length : o.cats.includes(catId));
+  const k = dans.findIndex(o => o.id === id), voisin = dans[k + dir];
+  if (!voisin) return;
+  const i = config.outils.findIndex(o => o.id === id), j = config.outils.findIndex(o => o.id === voisin.id);
+  [config.outils[i], config.outils[j]] = [config.outils[j], config.outils[i]];
+  sauver(); rendre();
+}
+
+/* ===== Favoris et récents ===== */
+function basculerFavori(id){
+  const o = outilPar(id);
+  if (favoris.includes(id)) { favoris = favoris.filter(x => x !== id); toast("Retiré des favoris"); }
+  else { favoris.push(id); toast("« " + o.nom + " » ajouté aux favoris"); }
+  ecrire("favoris", favoris); rendre();
+}
+function noterRecent(id){ recents = [id, ...recents.filter(x => x !== id)].slice(0, 5); ecrire("recents", recents); }
+
+/* ===== Affichage ===== */
+function petitBouton(t, lab, fn, cls){ const b = el("button", "mini" + (cls ? " " + cls : ""), t); b.type = "button"; b.title = lab; b.setAttribute("aria-label", lab); b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); fn(); }); return b; }
+function carte(o, ctx){
+  const a = el(edition ? "div" : "a", "outil");
+  if (!edition) { a.href = urlSure(o.url); a.addEventListener("click", () => noterRecent(o.id)); }
+  a.dataset.id = o.id;
+  const txt = el("div");
+  const noms = o.cats.map(c => (catPar(c) || {}).nom).filter(Boolean).join(", ");
+  txt.append(el("b", null, o.nom), el("small", null, o.desc || ""), el("div", "v", "v" + o.version + (noms ? " · " + noms : "")));
+  const fav = favoris.includes(o.id);
+  const e = el("button", "etoile", fav ? "★" : "☆"); e.type = "button";
+  e.setAttribute("aria-pressed", fav); e.setAttribute("aria-label", (fav ? "Retirer " : "Ajouter ") + o.nom + (fav ? " des favoris" : " aux favoris"));
+  e.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); basculerFavori(o.id); });
+  if (edition) {
+    const acts = el("div", "acts");
+    if (ctx.type === "fav") {
+      acts.append(petitBouton("←", "Avancer dans les favoris", () => { if (deplacer(favoris, favoris.indexOf(o.id), -1)) { ecrire("favoris", favoris); rendre(); } }),
+                  petitBouton("→", "Reculer dans les favoris", () => { if (deplacer(favoris, favoris.indexOf(o.id), 1)) { ecrire("favoris", favoris); rendre(); } }));
+    } else {
+      acts.append(petitBouton("←", "Avancer", () => deplacerOutil(o.id, ctx.cat, -1)), petitBouton("→", "Reculer", () => deplacerOutil(o.id, ctx.cat, 1)));
+    }
+    acts.append(petitBouton("✎ Modifier", "Modifier l’outil", () => formOutil(o.id)), petitBouton("🗑", "Retirer l’outil", () => supprimerOutil(o.id), "danger"));
+    txt.append(acts);
+  }
+  a.append(el("div", "ico", o.ico || "🧰"), txt, e);
+  return a;
+}
+function correspond(o){
+  if (!recherche) return true;
+  return norm(o.nom + " " + o.desc + " " + o.cats.map(c => (catPar(c) || {}).nom).join(" ")).includes(norm(recherche));
+}
+function rendreChips(){
+  const box = $("cats"); box.textContent = "";
+  const sans = config.outils.filter(o => !o.cats.length).length;
+  const liste = [{id:"tout", nom:"Tout", ico:""}, ...config.cats, ...(sans ? [{id:"__sans", nom:"Sans catégorie", ico:"📦"}] : [])];
+  liste.forEach(c => {
+    const n = c.id === "tout" ? config.outils.length : c.id === "__sans" ? sans : config.outils.filter(o => o.cats.includes(c.id)).length;
+    const b = el("button", "chip", (c.ico ? c.ico + " " : "") + c.nom); b.type = "button";
+    b.setAttribute("aria-pressed", catActive === c.id);
+    b.append(el("span", "n", n));
+    b.addEventListener("click", () => { catActive = c.id; ecrire("cat", catActive); rendre(); });
+    box.append(b);
+  });
+}
+function rendre(){
+  if (catActive !== "tout" && catActive !== "__sans" && !catPar(catActive)) catActive = "tout";
+  if (catActive === "__sans" && !config.outils.some(o => !o.cats.length)) catActive = "tout";
+  document.body.classList.toggle("edition", edition);
+  rendreChips();
+  const filtre = !!recherche || catActive !== "tout";
+
+  const fav = $("fav"); fav.textContent = "";
+  const favs = favoris.map(outilPar).filter(Boolean);
+  $("secFav").hidden = filtre;
+  if (favs.length) favs.forEach(o => fav.append(carte(o, {type:"fav"})));
+  else fav.append(el("div", "vide", "Aucun favori pour l’instant. Touche ☆ sur un outil pour l’épingler ici."));
+
+  const rec = $("rec"); rec.textContent = "";
+  const recs = recents.map(outilPar).filter(Boolean);
+  $("secRec").hidden = filtre || edition || !recs.length;
+  recs.forEach(o => { const a = el("a", null, (o.ico || "🧰") + " " + o.nom); a.href = urlSure(o.url); a.addEventListener("click", () => noterRecent(o.id)); rec.append(a); });
+
+  const liste = $("liste"); liste.textContent = "";
+  const sections = catActive === "tout" ? config.cats.slice() : catActive === "__sans" ? [] : [catPar(catActive)];
+  if ((catActive === "tout" || catActive === "__sans") && config.outils.some(o => !o.cats.length)) sections.push({id:"__sans", nom:"Sans catégorie", ico:"📦", virtuelle:true});
+  let total = 0;
+  sections.forEach(c => {
+    const outils = config.outils.filter(o => (c.id === "__sans" ? !o.cats.length : o.cats.includes(c.id)) && correspond(o));
+    if (!outils.length && catActive === "tout" && !edition) return;
+    total += outils.length;
+    const sec = el("section");
+    const h = el("h2"); h.append(document.createTextNode((c.ico ? c.ico + " " : "") + c.nom), el("span", "fil"));
+    if (!c.virtuelle) {
+      const ob = el("span", "outils-h2"), i = config.cats.indexOf(c);
+      ob.append(petitBouton("↑", "Monter " + c.nom, () => { if (deplacer(config.cats, i, -1)) { sauver(); rendre(); } }),
+                petitBouton("↓", "Descendre " + c.nom, () => { if (deplacer(config.cats, i, 1)) { sauver(); rendre(); } }),
+                petitBouton("✎", "Renommer " + c.nom, () => formCategorie(c.id)),
+                petitBouton("＋", "Ajouter un outil dans " + c.nom, () => formOutil(null, c.id)),
+                petitBouton("🗑", "Supprimer " + c.nom, () => supprimerCategorie(c.id), "danger"));
+      h.append(ob);
+    }
+    const g = el("div", "grille");
+    if (outils.length) outils.forEach(o => g.append(carte(o, {type:"cat", cat:c.id})));
+    else g.append(el("div", "vide", recherche ? "Aucun outil ne correspond ici." : "Pas encore d’outil dans cette catégorie."));
+    sec.append(h, g); liste.append(sec);
+  });
+  if (recherche && !total) liste.append(el("div", "vide", "Aucun outil ne correspond à « " + recherche + " »."));
+  if (!config.cats.length && !config.outils.length) liste.append(el("div", "vide", "Copilote est vide. Ouvre ☰ puis « Nouvelle catégorie » pour commencer."));
+}
+
+/* ===== Menu ===== */
+const menu = $("menu"), burger = $("burger");
+function ouvrirMenu(o){ menu.hidden = !o; burger.setAttribute("aria-expanded", o); if (o) menu.querySelector("button").focus(); }
+burger.addEventListener("click", e => { e.stopPropagation(); ouvrirMenu(menu.hidden); });
+document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) ouvrirMenu(false); });
+menu.addEventListener("keydown", e => { if (e.key === "Escape") { ouvrirMenu(false); burger.focus(); } });
+const ACTIONS = {
+  organiser: () => { edition = !edition; rendre(); toast(edition ? "Mode Organiser activé" : "Mode Organiser terminé"); },
+  nouvCat: () => formCategorie(),
+  nouvOutil: () => formOutil(),
+  exporter: () => {
+    const blob = new Blob([JSON.stringify({app:"Copilote", version:HUB_VERSION, date:fmtDate(new Date()), config, favoris}, null, 2)], {type:"application/json"});
+    const a = el("a"); const u = URL.createObjectURL(blob); a.href = u; a.download = "copilote-config-" + fmtDate(new Date()) + ".json";
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+    toast("Configuration exportée");
+  },
+  importer: () => $("fichier").click(),
+  viderFav: () => modale("Vider favoris et récents ?", c => { c.append(el("p", null, "Tes catégories et tes outils sont conservés.")); },
+    [{label:"Annuler"}, {label:"Vider", danger:true, fn:() => { favoris = []; recents = []; ecrire("favoris", favoris); ecrire("recents", recents); rendre(); toast("Favoris et récents vidés"); }}]),
+  deconnexion: () => { deconnecter(); toast("Déconnecté"); },
+  restaurer: () => modale("Restaurer l’origine ?", c => { c.append(el("p", null, "Les catégories et les outils reviennent à la liste livrée avec cette version. Exporte d’abord ta configuration si tu veux la garder.")); },
+    [{label:"Annuler"}, {label:"Restaurer", danger:true, fn:() => { config = copie(ORIGINE); sauver(); favoris = favoris.filter(outilPar); recents = recents.filter(outilPar); ecrire("favoris", favoris); ecrire("recents", recents); rendre(); toast("Configuration d’origine restaurée"); }}])
+};
+menu.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { ouvrirMenu(false); ACTIONS[b.dataset.a](); }));
+$("finEdit").addEventListener("click", () => ACTIONS.organiser());
+$("btnCat").addEventListener("click", () => formCategorie());
+$("btnOutil").addEventListener("click", () => formOutil());
+$("fichier").addEventListener("change", e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result); const c = d.config || d;
+      if (!valide(c)) throw new Error("format");
+      c.cats = c.cats.filter(x => x && x.id && x.nom).map(x => ({id:String(x.id), nom:String(x.nom), ico:String(x.ico || "🗂️")}));
+      c.outils = c.outils.filter(x => x && x.id && x.nom).map(x => ({id:String(x.id), nom:String(x.nom), desc:String(x.desc || ""), url:urlSure(String(x.url || "#")), version:String(x.version || "1.0"), ico:String(x.ico || "🧰"), cats:Array.isArray(x.cats) ? x.cats.map(String) : []}));
+      modale("Importer cette configuration ?", x => { x.append(el("p", null, c.cats.length + " catégories et " + c.outils.length + " outils vont remplacer ta configuration actuelle.")); },
+        [{label:"Annuler"}, {label:"Importer", prim:true, fn:() => { config = c; sauver(); if (Array.isArray(d.favoris)) favoris = d.favoris.filter(outilPar); else favoris = favoris.filter(outilPar); ecrire("favoris", favoris); rendre(); toast("Configuration importée"); }}]);
+    } catch(err) { toast("Ce fichier n’est pas une configuration Copilote"); }
+  };
+  r.readAsText(f);
+});
+
+/* ===== Recherche ===== */
+const q = $("q");
+q.addEventListener("input", () => { recherche = q.value.trim(); rendre(); });
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter") { const p = document.querySelector("#liste a.outil"); if (p) { noterRecent(p.dataset.id); location.href = p.href; } }
+  if (e.key === "Escape") { q.value = ""; recherche = ""; rendre(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && !modaleOuverte && document.activeElement.tagName !== "INPUT") { e.preventDefault(); q.focus(); }
+});
+
+/* Un outil ajouté dans ORIGINE par une nouvelle version apparaît aussi dans une configuration déjà personnalisée */
+function charger(premiere){
+  const enregistre = lire("config", null);
+  config = valide(enregistre) ? copie(enregistre) : copie(ORIGINE);
+  favoris = lire("favoris", []).slice();
+  recents = lire("recents", []).slice();
+  if (premiere) {
+    const ids = ORIGINE.outils.map(o => o.id);
+    const vus = lire("vus", valide(enregistre) ? [] : ids);
+    let ajout = false;
+    ORIGINE.outils.forEach(o => { if (!vus.includes(o.id) && !outilPar(o.id)) { config.outils.push(copie(o)); ajout = true; } });
+    if (ajout || !valide(enregistre) || vus.length !== new Set(vus.concat(ids)).size) {
+      distant.vus = Array.from(new Set(vus.concat(ids))); ecrire("config", config);
+    }
+  }
+  rendre();
+}
+
+/* ===== Connexion sécurisée (Firebase Authentication + Firestore) ===== */
+/* Configuration publique du projet Firebase « hub adultes » (la même que dans le budget). Les accès sont protégés par les règles Firestore. */
+const FIREBASE_CONFIG = {apiKey:"AIzaSyDpxYW1IUmnDpk_L4ql4Fip5kjLhjPf76A", authDomain:"hub-gestion-22482.firebaseapp.com", projectId:"hub-gestion-22482", storageBucket:"hub-gestion-22482.firebasestorage.app", messagingSenderId:"443013486699", appId:"1:443013486699:web:1a5e32afd9508e7321792e"};
+const COLLECTION = "copilote";
+const FB = "https://www.gstatic.com/firebasejs/10.12.2/";
+
+const cMsg = (m, ok) => { const e = $("cMsg"); e.textContent = m || ""; e.classList.toggle("ok", !!ok); };
+function panneau(nom){
+  ["pConnexion", "pOubli", "pCode"].forEach(id => $(id).hidden = id !== nom);
+  cMsg("");
+  const premier = { pConnexion: $("cMail").value ? "cPass" : "cMail", pOubli: "oMail", pCode: $("kCode").value ? "kPass" : "kCode" }[nom];
+  setTimeout(() => $(premier).focus(), 30);
+}
+document.querySelectorAll("[data-retour]").forEach(b => b.addEventListener("click", () => panneau("pConnexion")));
+document.querySelectorAll(".oeil").forEach(b => b.addEventListener("click", () => { const i = $(b.dataset.cible); i.type = i.type === "password" ? "text" : "password"; }));
+$("cOubli").addEventListener("click", () => { $("oMail").value = $("cMail").value; panneau("pOubli"); });
+$("oCode").addEventListener("click", () => panneau("pCode"));
+/* Le code peut être collé seul, ou avec tout le lien de l’e-mail */
+function extraireCode(t){ t = (t || "").trim(); const m = t.match(/[?&]oobCode=([^&#\s]+)/); return m ? decodeURIComponent(m[1]) : t.replace(/\s+/g, ""); }
+const MSG_ERREUR = c =>
+  /invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c) ? "E-mail ou mot de passe incorrect." :
+  c === "auth/too-many-requests" ? "Trop d’essais : réessaie dans quelques minutes." :
+  c === "auth/network-request-failed" ? "Pas de connexion internet." :
+  c === "auth/user-disabled" ? "Ce compte est désactivé." :
+  /expired-action-code|invalid-action-code/.test(c) ? "Ce code n’est plus valable (déjà utilisé ou trop ancien). Demande un nouveau code." :
+  c === "auth/weak-password" ? "Mot de passe trop faible : 8 caractères minimum." :
+  "Opération refusée (" + c + ").";
+
+let deconnecter = () => {};
+document.body.classList.add("verrou");
+(async () => {
+  // Arrivée depuis le lien de l’e-mail : le code est pré-rempli
+  const p = new URLSearchParams(location.search);
+  if (p.get("mode") === "resetPassword" && p.get("oobCode")) { $("kCode").value = p.get("oobCode"); history.replaceState(null, "", location.pathname); panneau("pCode"); }
+  else panneau("pConnexion");
+
+  if (FIREBASE_CONFIG.apiKey === "A_REMPLIR") { cMsg("Configuration Firebase manquante : complète FIREBASE_CONFIG dans le fichier (voir la notice)."); $("etat").textContent = "non configuré"; return; }
+  let app, au, fs;
+  try { [app, au, fs] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]); }
+  catch(e) { cMsg("Impossible de charger Firebase : vérifie la connexion internet."); return; }
+  const A = app.initializeApp(FIREBASE_CONFIG), AU = au.getAuth(A);
+  AU.languageCode = "fr";
+  let F; try { F = fs.initializeFirestore(A, {localCache: fs.persistentLocalCache({tabManager: fs.persistentMultipleTabManager()})}); } catch(e) { F = fs.getFirestore(A); }
+  deconnecter = () => au.signOut(AU);
+
+  $("pConnexion").addEventListener("submit", async e => {
+    e.preventDefault();
+    const mail = $("cMail").value.trim(), mdp = $("cPass").value;
+    if (!mail) { cMsg("Saisis ton adresse e-mail."); $("cMail").focus(); return; }
+    if (!mdp) { cMsg("Saisis ton mot de passe."); $("cPass").focus(); return; }
+    cMsg("Connexion…", true); $("cOk").disabled = true;
+    try { await au.signInWithEmailAndPassword(AU, mail, mdp); cMsg(""); }
+    catch(err) { cMsg(MSG_ERREUR(err.code)); $("cPass").select(); }
+    finally { $("cOk").disabled = false; }
+  });
+  $("pOubli").addEventListener("submit", async e => {
+    e.preventDefault();
+    const mail = $("oMail").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { cMsg("Saisis une adresse e-mail valide."); $("oMail").focus(); return; }
+    $("oOk").disabled = true;
+    try {
+      await au.sendPasswordResetEmail(AU, mail, {url: location.origin + location.pathname});
+      $("cMail").value = mail; panneau("pCode");
+      cMsg("Si cette adresse est enregistrée, un e-mail avec ton code vient de partir. Regarde aussi dans les courriers indésirables.", true);
+    } catch(err) {
+      if (/user-not-found|invalid-email/.test(err.code)) { $("cMail").value = mail; panneau("pCode"); cMsg("Si cette adresse est enregistrée, un e-mail avec ton code vient de partir.", true); }
+      else cMsg(MSG_ERREUR(err.code));
+    } finally { $("oOk").disabled = false; }
+  });
+  $("pCode").addEventListener("submit", async e => {
+    e.preventDefault();
+    const code = extraireCode($("kCode").value), m1 = $("kPass").value, m2 = $("kPass2").value;
+    if (!code) { cMsg("Colle le code reçu par e-mail."); $("kCode").focus(); return; }
+    if (m1.length < 8) { cMsg("Le nouveau mot de passe doit faire au moins 8 caractères."); $("kPass").focus(); return; }
+    if (m1 !== m2) { cMsg("Les deux mots de passe ne sont pas identiques."); $("kPass2").select(); return; }
+    $("kOk").disabled = true;
+    try {
+      const mail = await au.verifyPasswordResetCode(AU, code);
+      await au.confirmPasswordReset(AU, code, m1);
+      $("kCode").value = $("kPass").value = $("kPass2").value = "";
+      $("cMail").value = mail; $("cPass").value = "";
+      panneau("pConnexion"); cMsg("Mot de passe changé. Connecte-toi avec le nouveau.", true);
+    } catch(err) { cMsg(MSG_ERREUR(err.code)); }
+    finally { $("kOk").disabled = false; }
+  });
+
+  let stop = null;
+  au.onAuthStateChanged(AU, u => {
+    if (stop) { stop(); stop = null; }
+    pousserDistant = null; distant = {};
+    if (!u) {
+      document.body.classList.add("verrou"); fermerModale(); edition = false;
+      config = copie(ORIGINE); favoris = []; recents = []; $("liste").textContent = ""; $("fav").textContent = "";
+      $("cPass").value = ""; $("etat").textContent = "déconnecté"; panneau($("pCode").hidden ? "pConnexion" : "pCode");
+      return;
+    }
+    $("qui").textContent = "Connecté : " + u.email;
+    $("etat").textContent = "synchronisation…";
+    const ref = fs.doc(F, COLLECTION, u.uid);
+    let premiere = true;
+    pousserDistant = () => {
+      fs.setDoc(ref, {...distant, maj: fs.serverTimestamp()}).catch(err => {
+        toast(err.code === "permission-denied" ? "Ce compte n’a pas accès à Copilote (règles Firebase)." : "Enregistrement en attente du réseau");
+      });
+    };
+    stop = fs.onSnapshot(ref, {includeMetadataChanges: true}, snap => {
+      $("etat").textContent = snap.metadata.hasPendingWrites ? "enregistrement…" : snap.metadata.fromCache ? "hors ligne : synchronisation au retour du réseau" : "synchronisé";
+      if (snap.metadata.hasPendingWrites && !premiere) return;           // notre propre écriture : déjà affichée
+      const d = snap.exists() ? snap.data() : {};
+      distant = {config: d.config, favoris: d.favoris || [], recents: d.recents || [], vus: d.vus};
+      if (premiere) { premiere = false; document.body.classList.remove("verrou"); charger(true); if (matchMedia("(pointer:fine)").matches) q.focus(); }
+      else if (!modaleOuverte) charger(false);
+    }, err => {
+      document.body.classList.add("verrou"); panneau("pConnexion");
+      cMsg(err.code === "permission-denied" ? "Ce compte n’est pas autorisé à ouvrir Copilote." : "Erreur de synchronisation (" + err.code + ").");
+      au.signOut(AU);
+    });
+  });
+})();
+</script>
+</body>
+</html>
